@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilköp-check PRO</title>
+<style>
+/* Grundstil för hela sidan */
+:root{
+  --bg:#0f172a;
+  --panel:#111827;
+  --panel-2:#1e293b;
+  --line:#334155;
+  --text:#e5eefb;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --good:#4ade80;
+  --warn:#facc15;
+  --bad:#f87171;
+}
+*{
+  box-sizing:border-box;
+}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#0b1220,#0f172a);
+  color:var(--text);
+  padding:16px;
+}
+.container{
+  max-width:920px;
+  margin:0 auto;
+}
+.hero{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+h1,h2,h3{
+  margin:0 0 10px 0;
+}
+p{
+  color:var(--muted);
+  line-height:1.5;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+  margin-top:16px;
+}
+@media (min-width:860px){
+  .grid{
+    grid-template-columns:1.1fr .9fr;
+  }
+}
+.card{
+  background:rgba(17,24,39,.9);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 10px 20px rgba(0,0,0,.18);
+}
+label{
+  display:block;
+  margin-top:12px;
+  margin-bottom:6px;
+  font-size:14px;
+  color:#cbd5e1;
+}
+input, select, button, textarea{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#0b1220;
+  color:var(--text);
+  font-size:16px;
+}
+textarea{
+  min-height:88px;
+  resize:vertical;
+}
+button{
+  background:var(--accent);
+  color:#08111f;
+  font-weight:bold;
+  border:none;
+  cursor:pointer;
+}
+button.secondary{
+  background:#1d4ed8;
+  color:#fff;
+}
+button.ghost{
+  background:#0b1220;
+  color:var(--text);
+  border:1px solid var(--line);
+}
+.button-row{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin-top:14px;
+}
+@media (min-width:640px){
+  .button-row{
+    grid-template-columns:repeat(3,1fr);
+  }
+}
+.kpi-row{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:14px;
+}
+@media (min-width:640px){
+  .kpi-row{
+    grid-template-columns:repeat(4,1fr);
+  }
+}
+.kpi{
+  background:#0b1220;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  text-align:center;
+}
+.kpi .num{
+  font-size:28px;
+  font-weight:bold;
+  margin-bottom:4px;
+}
+.muted{
+  color:var(--muted);
+}
+.good{
+  color:var(--good);
+}
+.warn{
+  color:var(--warn);
+}
+.bad{
+  color:var(--bad);
+}
+.result-box{
+  margin-top:16px;
+}
+.badge{
+  display:inline-block;
+  padding:8px 12px;
+  border-radius:999px;
+  font-weight:bold;
+  font-size:14px;
+}
+.badge.good{
+  background:rgba(74,222,128,.12);
+  border:1px solid rgba(74,222,128,.35);
+}
+.badge.warn{
+  background:rgba(250,204,21,.12);
+  border:1px solid rgba(250,204,21,.35);
+}
+.badge.bad{
+  background:rgba(248,113,113,.12);
+  border:1px solid rgba(248,113,113,.35);
+}
+.list{
+  margin:10px 0 0 0;
+  padding-left:18px;
+}
+.list li{
+  margin:8px 0;
+  line-height:1.4;
+}
+.small{
+  font-size:13px;
+}
+.footer-note{
+  margin-top:14px;
+  font-size:13px;
+  color:var(--muted);
+}
+.section-title{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+.table th,.table td{
+  border-bottom:1px solid var(--line);
+  padding:10px 8px;
+  text-align:left;
+  vertical-align:top;
+  font-size:14px;
+}
+.inline-help{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:13px;
+}
+hr{
+  border:none;
+  border-top:1px solid var(--line);
+  margin:18px 0;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <h1>🚗 Bilköp-check PRO</h1>
+    <p>En förbättrad demo för snabb kontroll av bil före köp. Fungerar både lokalt på telefon/dator och online i webbläsare. Den här versionen ger poäng, risknivå, köpbedömning, checklista och export till text.</p>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Inmatning</h2>
+
+      <label for="regnr">Registreringsnummer</label>
+      <input id="regnr" placeholder="Exempel: ABC123">
+
+      <label for="mileage">Miltal</label>
+      <input id="mileage" type="number" placeholder="Exempel: 18900">
+
+      <label for="sellerType">Säljare</label>
+      <select id="sellerType">
+        <option value="dealer">Bilhandlare</option>
+        <option value="private">Privatperson</option>
+      </select>
+
+      <label for="profile">Snabbprofil (fyll demo-data automatiskt)</label>
+      <select id="profile">
+        <option value="">Välj profil</option>
+        <option value="healthy">Frisk bil</option>
+        <option value="mixed">Blandad status</option>
+        <option value="risk">Riskbil</option>
+      </select>
+      <div class="inline-help">Tips: välj en profil för att snabbt testa appen.</div>
+
+      <h3 class="section-title">Simulerad OBD-data</h3>
+
+      <label for="voltage">Batterispänning (V)</label>
+      <input id="voltage" type="number" step="0.1" placeholder="Exempel: 12.4">
+
+      <label for="temp">Motortemperatur (°C)</label>
+      <input id="temp" type="number" step="1" placeholder="Exempel: 90">
+
+      <label for="fuel">Fuel trim (%)</label>
+      <input id="fuel" type="number" step="0.1" placeholder="Exempel: 5">
+
+      <label for="dtc">Felindikeringar / felkoder</label>
+      <select id="dtc">
+        <option value="0">Inga kända felkoder</option>
+        <option value="1">Mindre felkod</option>
+        <option value="2">Flera eller allvarliga felkoder</option>
+      </select>
+
+      <label for="brakes">Bromsskivor / bromsar</label>
+      <select id="brakes">
+        <option value="0">Ser bra ut</option>
+        <option value="1">Bör kontrolleras</option>
+        <option value="2">Tydligt slitage / åtgärd behövs</option>
+      </select>
+
+      <label for="tires">Däck</label>
+      <select id="tires">
+        <option value="0">Bra skick</option>
+        <option value="1">Ojämnt slitage</option>
+        <option value="2">Dåligt skick / nära byte</option>
+      </select>
+
+      <label for="rust">Rostnivå</label>
+      <select id="rust">
+        <option value="0">Ingen tydlig rost</option>
+        <option value="1">Ytrost / mindre anmärkning</option>
+        <option value="2">Tydlig rost / undersök noga</option>
+      </select>
+
+      <label for="notes">Egna anteckningar</label>
+      <textarea id="notes" placeholder="Exempel: kallstart lät bra, AC testad, lätt vibration vid bromsning..."></textarea>
+
+      <div class="button-row">
+        <button onclick="analyseraBil()">Analysera bil</button>
+        <button class="secondary" onclick="exporteraRapport()">Exportera rapport</button>
+        <button class="ghost" onclick="rensaAllt()">Rensa</button>
+      </div>
+
+      <div class="footer-note">
+        Demo: fordonsdata nedan är simulerad i appen. Riktig version kan senare kopplas till OBD, registreringsdata och checklistor.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Resultat</h2>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div id="scoreValue" class="num">--</div>
+          <div class="muted">Bilpoäng</div>
+        </div>
+        <div class="kpi">
+          <div id="riskValue" class="num">--</div>
+          <div class="muted">Risk</div>
+        </div>
+        <div class="kpi">
+          <div id="buyValue" class="num">--</div>
+          <div class="muted">Bedömning</div>
+        </div>
+        <div class="kpi">
+          <div id="costValue" class="num">--</div>
+          <div class="muted">Åtgärdskostnad</div>
+        </div>
+      </div>
+
+      <div id="result" class="result-box">
+        <p class="muted">Ingen analys gjord ännu.</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+/* Profilval som fyller demo-data */
+document.getElementById("profile").addEventListener("change", function () {
+  const value = this.value;
+
+  if (value === "healthy") {
+    document.getElementById("voltage").value = "12.5";
+    document.getElementById("temp").value = "89";
+    document.getElementById("fuel").value = "4";
+    document.getElementById("dtc").value = "0";
+    document.getElementById("brakes").value = "0";
+    document.getElementById("tires").value = "0";
+    document.getElementById("rust").value = "0";
+  }
+
+  if (value === "mixed") {
+    document.getElementById("voltage").value = "12.0";
+    document.getElementById("temp").value = "94";
+    document.getElementById("fuel").value = "11";
+    document.getElementById("dtc").value = "1";
+    document.getElementById("brakes").value = "1";
+    document.getElementById("tires").value = "1";
+    document.getElementById("rust").value = "1";
+  }
+
+  if (value === "risk") {
+    document.getElementById("voltage").value = "11.7";
+    document.getElementById("temp").value = "102";
+    document.getElementById("fuel").value = "19";
+    document.getElementById("dtc").value = "2";
+    document.getElementById("brakes").value = "2";
+    document.getElementById("tires").value = "2";
+    document.getElementById("rust").value = "2";
+  }
+});
+
+/* Hjälpfunktion för att hämta tal säkert */
+function num(id){
+  const value = parseFloat(document.getElementById(id).value);
+  return isNaN(value) ? null : value;
+}
+
+/* Simulerad fordonsprofil från registreringsnummer */
+function skapaDemoFordonsdata(regnr, mileage){
+  const reg = (regnr || "").toUpperCase().replace(/\s+/g, "");
+  const seed = reg.split("").reduce((sum, ch) => sum + ch.charCodeAt(0), 0) || 100;
+
+  const brands = ["Volvo", "Volkswagen", "Toyota", "Skoda", "Kia", "Ford", "Peugeot"];
+  const models = ["Kombi", "SUV", "Halvkombi", "Sedan", "Transport"];
+  const years = [2011, 2013, 2015, 2017, 2018, 2019, 2020, 2021];
+  const fuels = ["Bensin", "Diesel", "Hybrid"];
+  const colors = ["Svart", "Silver", "Vit", "Blå", "Grå"];
+
+  const brand = brands[seed % brands.length];
+  const model = models[seed % models.length];
+  const year = years[seed % years.length];
+  const fuel = fuels[seed % fuels.length];
+  const color = colors[seed % colors.length];
+
+  let dragvikt = 1200 + (seed % 5) * 150;
+  let lastvikt = 430 + (seed % 6) * 40;
+
+  if (mileage !== null && mileage > 22000) {
+    lastvikt -= 20;
+  }
+
+  return {
+    brand,
+    model,
+    year,
+    fuel,
+    color,
+    dragvikt,
+    lastvikt,
+    skatt: "Kontrollera aktuellt belopp externt",
+    skulder: "Måste kontrolleras före köp",
+    besiktning: (seed % 2 === 0) ? "Senast godkänd" : "Nästa kontroll viktig"
+  };
+}
+
+/* Huvudanalys */
+function analyseraBil(){
+  const regnr = document.getElementById("regnr").value.trim();
+  const mileage = num("mileage");
+  const voltage = num("voltage");
+  const temp = num("temp");
+  const fuelTrim = num("fuel");
+  const dtc = parseInt(document.getElementById("dtc").value, 10);
+  const brakes = parseInt(document.getElementById("brakes").value, 10);
+  const tires = parseInt(document.getElementById("tires").value, 10);
+  const rust = parseInt(document.getElementById("rust").value, 10);
+  const sellerType = document.getElementById("sellerType").value;
+  const notes = document.getElementById("notes").value.trim();
+
+  let score = 100;
+  let riskPoints = 0;
+  let findings = [];
+  let checklist = [];
+  let costs = 0;
+
+  if (!regnr) {
+    alert("Fyll i registreringsnummer.");
+    return;
+  }
+
+  if (voltage === null || temp === null || fuelTrim === null || mileage === null) {
+    alert("Fyll i registreringsnummer, miltal samt OBD-fälten.");
+    return;
+  }
+
+  /* Batteri */
+  if (voltage < 11.9) {
+    score -= 15;
+    riskPoints += 2;
+    costs += 2000;
+    findings.push("Låg batterispänning. Kan tyda på svagt batteri, laddningsproblem eller att bilen stått länge.");
+    checklist.push("Testa kallstart och kontrollera laddspänning.");
+  } else if (voltage < 12.2) {
+    score -= 7;
+    riskPoints += 1;
+    costs += 1000;
+    findings.push("Batterispänningen är något låg. Kontroll rekommenderas.");
+    checklist.push("Be säljaren visa start efter stillestånd.");
+  }
+
+  /* Temperatur */
+  if (temp > 98) {
+    score -= 18;
+    riskPoints += 2;
+    costs += 5000;
+    findings.push("Motortemperaturen är hög. Risk för problem i kylsystem, termostat eller cirkulation.");
+    checklist.push("Kontrollera kylvätskenivå, fläkt, slangar och om bilen luktar varmt.");
+  } else if (temp > 94) {
+    score -= 8;
+    riskPoints += 1;
+    costs += 1500;
+    findings.push("Temperaturen ligger högt. Det behöver inte vara fel, men bör kontrolleras.");
+  }
+
+  /* Fuel trim */
+  if (fuelTrim > 15 || fuelTrim < -15) {
+    score -= 20;
+    riskPoints += 2;
+    costs += 7000;
+    findings.push("Avvikande fuel trim. Kan tyda på luftläcka, givarfel, bränslerelaterat fel eller insugningsproblem.");
+    checklist.push("Lyssna efter ojämn tomgång och kontrollera motorlampa.");
+  } else if (fuelTrim > 10 || fuelTrim < -10) {
+    score -= 10;
+    riskPoints += 1;
+    costs += 2500;
+    findings.push("Fuel trim är något avvikande. Bra att undersöka före köp.");
+  }
+
+  /* Felkoder */
+  if (dtc === 1) {
+    score -= 10;
+    riskPoints += 1;
+    costs += 2000;
+    findings.push("Mindre felkod registrerad. Fråga vilken kod som finns och om den återkommer.");
+  }
+  if (dtc === 2) {
+    score -= 25;
+    riskPoints += 3;
+    costs += 8000;
+    findings.push("Flera eller allvarliga felkoder. Stor risk för följdkostnader.");
+    checklist.push("Läs ut koder innan köp och köp inte osedd.");
+  }
+
+  /* Bromsar */
+  if (brakes === 1) {
+    score -= 8;
+    riskPoints += 1;
+    costs += 2500;
+    findings.push("Bromsarna bör kontrolleras. Möjligt slitage eller ojämn bromsverkan.");
+  }
+  if (brakes === 2) {
+    score -= 16;
+    riskPoints += 2;
+    costs += 5000;
+    findings.push("Tydligt slitage på bromsar. Räkna med åtgärd inom kort.");
+    checklist.push("Känn efter vibrationer och lyssna efter skrapljud.");
+  }
+
+  /* Däck */
+  if (tires === 1) {
+    score -= 6;
+    riskPoints += 1;
+    costs += 2000;
+    findings.push("Däcken visar ojämnt slitage. Kan tyda på hjulinställning, bussningar eller körskador.");
+  }
+  if (tires === 2) {
+    score -= 12;
+    riskPoints += 2;
+    costs += 4500;
+    findings.push("Däcken är i dåligt skick eller nära byte.");
+    checklist.push("Kontrollera mönsterdjup på alla hjul.");
+  }
+
+  /* Rost */
+  if (rust === 1) {
+    score -= 8;
+    riskPoints += 1;
+    costs += 3000;
+    findings.push("Ytrost eller mindre rosttecken. Undersök underrede, trösklar och hjulhus.");
+  }
+  if (rust === 2) {
+    score -= 18;
+    riskPoints += 2;
+    costs += 10000;
+    findings.push("Tydlig rost. Detta kan bli dyrt och påverka långsiktig ekonomi.");
+    checklist.push("Kontrollera lyftpunkter, underrede och besiktningshistorik.");
+  }
+
+  /* Miltal */
+  if (mileage > 25000) {
+    score -= 12;
+    riskPoints += 1;
+    findings.push("Högt miltal. Inte automatiskt dåligt, men servicehistorik blir extra viktig.");
+    checklist.push("Begär serviceunderlag och kontrollera större bytta delar.");
+  } else if (mileage > 18000) {
+    score -= 6;
+    findings.push("Bilen har gått en del. Normalt, men slitdelar kan närma sig byte.");
+  }
+
+  /* Privat vs handlare */
+  if (sellerType === "private") {
+    findings.push("Privatköp innebär normalt svagare skydd än köp via handlare.");
+    checklist.push("Skriv tydligt kvitto och dokumentera allt som säljaren lovar.");
+  } else {
+    findings.push("Köp via handlare kan ge bättre möjligheter att reklamera fel.");
+  }
+
+  if (score < 0) {
+    score = 0;
+  }
+
+  let riskText = "LÅG";
+  let riskClass = "good";
+  let buyText = "BRA KÖP";
+  let costText = "~ " + costs + " kr";
+
+  if (riskPoints >= 4) {
+    riskText = "MEDEL";
+    riskClass = "warn";
+    buyText = "KÖP MED FÖRSIKTIGHET";
+  }
+  if (riskPoints >= 8) {
+    riskText = "HÖG";
+    riskClass = "bad";
+    buyText = "UNDERSÖK MER / PRUTA HÅRT";
+  }
+  if (riskPoints >= 11) {
+    buyText = "AVSTÅ OM DU ÄR OSÄKER";
+  }
+
+  /* Extra generella köpråd */
+  checklist.push("Kontrollera skulder, skatt, besiktning och ägaruppgifter före betalning.");
+  checklist.push("Provkör alltid bilen varm och kall om möjligt.");
+  checklist.push("Kontrollera AC, belysning, däckdatum och att alla nycklar finns.");
+
+  /* Ta bort dubletter i checklistan */
+  checklist = [...new Set(checklist)];
+
+  const fordonsdata = skapaDemoFordonsdata(regnr, mileage);
+
+  /* KPI-rutor */
+  document.getElementById("scoreValue").textContent = score + "/100";
+  document.getElementById("scoreValue").className = "num " + (score >= 80 ? "good" : score >= 60 ? "warn" : "bad");
+
+  document.getElementById("riskValue").textContent = riskText;
+  document.getElementById("riskValue").className = "num " + riskClass;
+
+  document.getElementById("buyValue").textContent = buyText;
+  document.getElementById("buyValue").className = "num " + riskClass;
+
+  document.getElementById("costValue").textContent = costText;
+  document.getElementById("costValue").className = "num " + (costs < 3000 ? "good" : costs < 9000 ? "warn" : "bad");
+
+  /* Resultatdel */
+  let badgeText = "Stabil bilprofil";
+  if (score < 80) badgeText = "Bör kontrolleras noga";
+  if (score < 60) badgeText = "Tydlig riskprofil";
+
+  const resultHTML = `
+    <div>
+      <span class="badge ${riskClass}">${badgeText}</span>
+
+      <h3 class="section-title">Sammanfattning</h3>
+      <p>Analysen bygger på inmatad demo-data. Den här bilen får <strong>${score}/100</strong> i bilpoäng och bedöms ha <strong class="${riskClass}">${riskText.toLowerCase()} risk</strong>.</p>
+
+      <h3 class="section-title">Fordon (demo)</h3>
+      <table class="table">
+        <tr><th>Registreringsnr</th><td>${regnr.toUpperCase()}</td></tr>
+        <tr><th>Bil</th><td>${fordonsdata.brand} ${fordonsdata.model}</td></tr>
+        <tr><th>Årsmodell</th><td>${fordonsdata.year}</td></tr>
+        <tr><th>Drivmedel</th><td>${fordonsdata.fuel}</td></tr>
+        <tr><th>Färg</th><td>${fordonsdata.color}</td></tr>
+        <tr><th>Dragvikt</th><td>${fordonsdata.dragvikt} kg</td></tr>
+        <tr><th>Lastvikt</th><td>${fordonsdata.lastvikt} kg</td></tr>
+        <tr><th>Skatt</th><td>${fordonsdata.skatt}</td></tr>
+        <tr><th>Besiktningsstatus</th><td>${fordonsdata.besiktning}</td></tr>
+        <tr><th>Skulder</th><td>${fordonsdata.skulder}</td></tr>
+      </table>
+
+      <h3 class="section-title">Vad du bör titta extra på</h3>
+      <ul class="list">
+        ${findings.length ? findings.map(item => `<li>${item}</li>`).join("") : "<li>Inga tydliga avvikelser i demo-datan.</li>"}
+      </ul>
+
+      <h3 class="section-title">Checklista före köp</h3>
+      <ul class="list">
+        ${checklist.map(item => `<li>${item}</li>`).join("")}
+      </ul>
+
+      <h3 class="section-title">Egna anteckningar</h3>
+      <p>${notes ? notes.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") : "<span class='muted'>Inga anteckningar ännu.</span>"}</p>
+
+      <hr>
+
+      <p class="small muted">
+        Viktigt: detta är en demo och inte juridisk eller teknisk garanti. Använd alltid riktig fordonskontroll, provkörning och officiell kontroll av skulder, skatt, historik och besiktning innan köp.
+      </p>
+    </div>
+  `;
+
+  document.getElementById("result").innerHTML = resultHTML;
+
+  /* Spara senaste analys lokalt i telefon/webbläsare */
+  const saved = {
+    regnr,
+    mileage,
+    sellerType,
+    voltage,
+    temp,
+    fuelTrim,
+    dtc,
+    brakes,
+    tires,
+    rust,
+    notes,
+    score,
+    riskText,
+    buyText,
+    costs
+  };
+  localStorage.setItem("bilkopcheck_pro_last", JSON.stringify(saved));
+}
+
+/* Exporterar rapport som textfil */
+function exporteraRapport(){
+  const resultText = document.getElementById("result").innerText.trim();
+  if (!resultText || resultText === "Ingen analys gjord ännu.") {
+    alert("Gör en analys först.");
+    return;
+  }
+
+  const regnr = document.getElementById("regnr").value.trim().toUpperCase() || "OKAND";
+  const datum = new Date().toLocaleString("sv-SE");
+
+  const content =
+`BILKÖP-CHECK PRO
+Datum: ${datum}
+Registreringsnummer: ${regnr}
+
+${resultText}
+
+Notering:
+Detta är en demo-rapport skapad i lokal HTML-fil.`;
+
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "bilkop_rapport_" + regnr + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* Rensar allt */
+function rensaAllt(){
+  document.getElementById("regnr").value = "";
+  document.getElementById("mileage").value = "";
+  document.getElementById("profile").value = "";
+  document.getElementById("voltage").value = "";
+  document.getElementById("temp").value = "";
+  document.getElementById("fuel").value = "";
+  document.getElementById("dtc").value = "0";
+  document.getElementById("brakes").value = "0";
+  document.getElementById("tires").value = "0";
+  document.getElementById("rust").value = "0";
+  document.getElementById("sellerType").value = "dealer";
+  document.getElementById("notes").value = "";
+  document.getElementById("scoreValue").textContent = "--";
+  document.getElementById("riskValue").textContent = "--";
+  document.getElementById("buyValue").textContent = "--";
+  document.getElementById("costValue").textContent = "--";
+  document.getElementById("scoreValue").className = "num";
+  document.getElementById("riskValue").className = "num";
+  document.getElementById("buyValue").className = "num";
+  document.getElementById("costValue").className = "num";
+  document.getElementById("result").innerHTML = "<p class='muted'>Ingen analys gjord ännu.</p>";
+  localStorage.removeItem("bilkopcheck_pro_last");
+}
+
+/* Laddar senaste sparade analysvärden automatiskt */
+(function laddaSenaste(){
+  const raw = localStorage.getItem("bilkopcheck_pro_last");
+  if (!raw) return;
+
+  try{
+    const data = JSON.parse(raw);
+    document.getElementById("regnr").value = data.regnr || "";
+    document.getElementById("mileage").value = data.mileage ?? "";
+    document.getElementById("sellerType").value = data.sellerType || "dealer";
+    document.getElementById("voltage").value = data.voltage ?? "";
+    document.getElementById("temp").value = data.temp ?? "";
+    document.getElementById("fuel").value = data.fuelTrim ?? "";
+    document.getElementById("dtc").value = String(data.dtc ?? 0);
+    document.getElementById("brakes").value = String(data.brakes ?? 0);
+    document.getElementById("tires").value = String(data.tires ?? 0);
+    document.getElementById("rust").value = String(data.rust ?? 0);
+    document.getElementById("notes").value = data.notes || "";
+  }catch(error){
+    console.log("Kunde inte läsa sparad data.");
+  }
+})();
+</script>
+</body>
+</html>
