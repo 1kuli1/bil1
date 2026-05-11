@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilverktyg – Start</title>
+
+<style>
+/* Grundinställningar */
+:root{
+  --bg:#0f172a;
+  --panel:#111827;
+  --panel2:#1e293b;
+  --line:#334155;
+  --text:#e5eefb;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+/* Sida */
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#0b1220,#0f172a);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+/* Container */
+.container{
+  width:100%;
+  max-width:900px;
+}
+
+/* Hero-box */
+.hero{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:40px 28px;
+  text-align:center;
+  box-shadow:0 15px 35px rgba(0,0,0,.35);
+}
+
+/* Rubrik */
+h1{
+  margin:0 0 16px 0;
+  font-size:clamp(34px,6vw,58px);
+}
+
+/* Underrubrik */
+p{
+  color:var(--muted);
+  line-height:1.7;
+  max-width:700px;
+  margin:0 auto 28px auto;
+  font-size:18px;
+}
+
+/* Kort-grid */
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:18px;
+  margin-top:30px;
+}
+
+/* Desktop */
+@media(min-width:760px){
+  .grid{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+/* Kort */
+.card{
+  background:rgba(17,24,39,.92);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:24px;
+  text-align:left;
+  transition:0.2s;
+}
+
+/* Hover-effekt */
+.card:hover{
+  transform:translateY(-3px);
+  border-color:var(--accent);
+}
+
+/* Kort-rubrik */
+.card h2{
+  margin-top:0;
+  margin-bottom:10px;
+}
+
+/* Knapp */
+.button{
+  display:inline-block;
+  margin-top:18px;
+  padding:14px 20px;
+  border-radius:14px;
+  background:var(--accent);
+  color:#08111f;
+  text-decoration:none;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+/* Hover på knapp */
+.button:hover{
+  opacity:0.9;
+}
+
+/* Footer */
+.footer{
+  margin-top:30px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="hero">
+
+    <h1>🚗 Bilverktyg</h1>
+
+    <p>
+      Samlade verktyg för bilköp, kontroll och analys.
+      Fungerar både lokalt på dator/mobil och online via GitHub Pages.
+    </p>
+
+    <div class="grid">
+
+      <!-- Bilköp-check -->
+      <div class="card">
+
+        <h2>Bilköp-check PRO</h2>
+
+        <p>
+          Kontrollera risknivå, simulera OBD-data,
+          få checklista, kostnadsbedömning och exportera rapport.
+        </p>
+
+        <!-- ÄNDRA FILNAMNET HÄR -->
+        <a class="button" href="bilkop-check-pro.html">
+          Öppna Bilköp-check
+        </a>
+
+      </div>
+
+      <!-- Framtida verktyg -->
+      <div class="card">
+
+        <h2>Kommande funktioner</h2>
+
+        <p>
+          Här kan du senare lägga till fler verktyg:
+          servicehistorik, värdering, skuldcheck,
+          besiktningsanalys eller riktig OBD-koppling.
+        </p>
+
+        <a class="button" href="#">
+          Kommer snart
+        </a>
+
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Version 1.0 • Mobilvänlig • GitHub Pages-kompatibel
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
